@@ -1,0 +1,35 @@
+
+name: Qoqnoos Market Data
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 5 * * 0-3,6"
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-market:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch market data
+        run: python fetch_market_data.py
+
+      - name: Save results
+        if: always() && hashFiles('data/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: qoqnoos-market-data
+          path: data/
+          retention-days: 7
